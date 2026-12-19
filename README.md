@@ -1,7 +1,7 @@
-#booking-hub
+# booking-hub
 
-##Business domain
-Manage meeting room's booking
+## Business domain
+Manages meeting room bookings.
 
-##Technological base stack
+## Tech stack
 Java 25 LTS, Spring Boot 4.2.0
