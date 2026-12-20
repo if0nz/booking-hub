@@ -21,7 +21,7 @@ public class Booking {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 	
-	@ManyToOne(fetch = FetchType.LAZY)
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "room_id")
 	private Room room;
 	
@@ -36,15 +36,41 @@ public class Booking {
 	
 	protected Booking() {}
 
-	public Booking(Long id, Room room, String bookedBy, Instant startAt, Instant endAt, BookingStatus status) {
-		super();
-		this.id = id;
+	public Booking(Room room, String bookedBy, Instant startAt, Instant endAt) {
 		this.room = room;
 		this.bookedBy = bookedBy;
 		this.startAt = startAt;
 		this.endAt = endAt;
-		this.status = status;
+		this.status = BookingStatus.CONFIRMED;
 		this.createdAt = Instant.now();
+	}
+
+	public Long getId() {
+		return id;
+	}
+
+	public Room getRoom() {
+		return room;
+	}
+
+	public String getBookedBy() {
+		return bookedBy;
+	}
+
+	public Instant getStartAt() {
+		return startAt;
+	}
+
+	public Instant getEndAt() {
+		return endAt;
+	}
+
+	public BookingStatus getStatus() {
+		return status;
+	}
+
+	public Instant getCreatedAt() {
+		return createdAt;
 	}
 	
 }
