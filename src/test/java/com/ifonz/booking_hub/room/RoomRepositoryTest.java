@@ -11,6 +11,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 
 import com.ifonz.booking_hub.TestcontainersConfiguration;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+
 @DataJpaTest
 @Import(TestcontainersConfiguration.class)
 public class RoomRepositoryTest {
@@ -18,12 +21,21 @@ public class RoomRepositoryTest {
 	@Autowired
 	RoomRepository rooms;
 	
+	@PersistenceContext
+	EntityManager em;
+	
     @Test
     void savesAndReadsBackARoom() {
         Room saved = rooms.save(new Room("Aurora", 8));
 
-        assertThat(saved.getId()).isNotNull();
-        assertThat(rooms.findById(saved.getId())).isPresent();
+        em.flush();
+        em.clear();
+        
+        Room found = rooms.findById(saved.getId()).orElseThrow();
+
+        assertThat(found.getName()).isEqualTo("Aurora");
+        assertThat(found.getCapacity()).isEqualTo(8);
+        assertThat(found.getCreatedAt()).isNotNull();
     }
     
     @Test
