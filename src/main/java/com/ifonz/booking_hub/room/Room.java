@@ -20,12 +20,26 @@ public class Room {
 	
 	protected Room() {}
 
-	public Room(Long id, String name, int capacity) {
-		super();
-		this.id = id;
+	public Room(String name, int capacity) {
 		this.name = name;
 		this.capacity = capacity;
 		this.createdAt = Instant.now();
+	}
+
+	public Long getId() {
+		return id;
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	public int getCapacity() {
+		return capacity;
+	}
+
+	public Instant getCreatedAt() {
+		return createdAt;
 	}
 	
 }
