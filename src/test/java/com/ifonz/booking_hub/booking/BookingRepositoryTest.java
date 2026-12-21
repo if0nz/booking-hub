@@ -45,6 +45,7 @@ public class BookingRepositoryTest {
         assertThat(found.getStatus()).isEqualTo(BookingStatus.CONFIRMED);
         assertThat(found.getStartAt()).isEqualTo(start);
         assertThat(found.getRoom().getName()).isEqualTo("Aurora");
+        assertThat(found.getCreatedAt()).isEqualTo(saved.getCreatedAt());
     }
     
     @Test
