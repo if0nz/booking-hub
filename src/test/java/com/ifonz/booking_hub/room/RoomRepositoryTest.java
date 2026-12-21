@@ -36,6 +36,7 @@ public class RoomRepositoryTest {
         assertThat(found.getName()).isEqualTo("Aurora");
         assertThat(found.getCapacity()).isEqualTo(8);
         assertThat(found.getCreatedAt()).isNotNull();
+        assertThat(found.getCreatedAt()).isEqualTo(saved.getCreatedAt());
     }
     
     @Test

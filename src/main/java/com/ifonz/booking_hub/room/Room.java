@@ -1,6 +1,7 @@
 package com.ifonz.booking_hub.room;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -23,7 +24,7 @@ public class Room {
 	public Room(String name, int capacity) {
 		this.name = name;
 		this.capacity = capacity;
-		this.createdAt = Instant.now();
+		this.createdAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
 	}
 
 	public Long getId() {
