@@ -1,6 +1,7 @@
 package com.ifonz.booking_hub.booking;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 import com.ifonz.booking_hub.room.Room;
 
@@ -42,7 +43,7 @@ public class Booking {
 		this.startAt = startAt;
 		this.endAt = endAt;
 		this.status = BookingStatus.CONFIRMED;
-		this.createdAt = Instant.now();
+		this.createdAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
 	}
 
 	public Long getId() {
