@@ -1,5 +1,7 @@
 package com.ifonz.booking_hub.room;
 
+import static org.hamcrest.Matchers.containsInRelativeOrder;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -33,5 +35,20 @@ public class RoomApiIntegrationTest {
 		
 		mvc.perform(post("/api/rooms").contentType(MediaType.APPLICATION_JSON).content(body))
 		.andExpect(status().isConflict());
+	}
+	
+	@Test
+	void listsRoomsOrderedByName() throws Exception {
+		for (String name : new String[] {"Delta", "Sigma"}) {
+			String body = """
+					{"name":"%s", "capacity": 4}
+					""".formatted(name);
+			mvc.perform(post("/api/rooms").contentType(MediaType.APPLICATION_JSON).content(body))
+			.andExpect(status().isCreated());
+		}
+		
+		mvc.perform(get("/api/rooms"))
+		.andExpect(status().isOk())
+		.andExpect(jsonPath("$[*].name", containsInRelativeOrder("Delta", "Sigma")));
 	}
 }
