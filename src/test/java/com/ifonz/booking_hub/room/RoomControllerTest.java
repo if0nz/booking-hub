@@ -42,4 +42,17 @@ public class RoomControllerTest {
 	    .andExpect(jsonPath("$.name").value("Aurora"))
 	    .andExpect(jsonPath("$.capacity").value(8));
 	}
+	
+	@Test
+	void rejectsAnInvalidRoom() throws Exception {
+	    mvc.perform(post("/api/rooms")
+	            .contentType(MediaType.APPLICATION_JSON)
+	            .content("""
+	                {"name": " ", "capacity": 0}
+	                """))
+	        .andExpect(status().isBadRequest())
+	        ;
+
+	    BDDMockito.then(roomService).shouldHaveNoInteractions();
+	}
 }
