@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api/rooms")
 public class RoomController {
@@ -20,7 +22,7 @@ public class RoomController {
 	}
 	
 	@PostMapping
-	public ResponseEntity<RoomResponse> createRoom(@RequestBody CreateRoomRequest request) {
+	public ResponseEntity<RoomResponse> createRoom(@RequestBody @Valid CreateRoomRequest request) {
 		RoomResponse created = service.create(request);
 		URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(created.id()).toUri();
 		return ResponseEntity.created(location).body(created);
