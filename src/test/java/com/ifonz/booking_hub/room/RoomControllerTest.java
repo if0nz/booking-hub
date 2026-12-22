@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.mockito.BDDMockito.given;
 
 import java.time.Instant;
 
@@ -54,5 +55,18 @@ public class RoomControllerTest {
 	        ;
 
 	    BDDMockito.then(roomService).shouldHaveNoInteractions();
+	}
+	
+	@Test
+	void rejectsADuplicateName() throws Exception {
+		given(roomService.create(new CreateRoomRequest("Aurora", 8)))
+		.willThrow(new DuplicateRoomNameException("Aurora"));
+		
+		mvc.perform(post("/api/rooms").contentType(MediaType.APPLICATION_JSON)
+		.content("""
+				{"name":"Aurora","capacity":8}
+				"""))
+		.andExpect(status().isConflict())
+		.andExpect(jsonPath("$.detail").exists());
 	}
 }
