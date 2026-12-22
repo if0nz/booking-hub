@@ -1,0 +1,28 @@
+package com.ifonz.booking_hub.room;
+
+import java.net.URI;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+@RestController
+@RequestMapping("/api/rooms")
+public class RoomController {
+
+	private final RoomService service;
+	
+	public RoomController(RoomService service) {
+		this.service = service;
+	}
+	
+	@PostMapping
+	public ResponseEntity<RoomResponse> createRoom(@RequestBody CreateRoomRequest request) {
+		RoomResponse created = service.create(request);
+		URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(created.id()).toUri();
+		return ResponseEntity.created(location).body(created);
+	}
+}
