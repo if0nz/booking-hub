@@ -1,13 +1,15 @@
 package com.ifonz.booking_hub.room;
 
 import static org.hamcrest.Matchers.endsWith;
+import static org.mockito.BDDMockito.given;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.mockito.BDDMockito.given;
 
 import java.time.Instant;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.BDDMockito;
@@ -68,5 +70,19 @@ public class RoomControllerTest {
 				"""))
 		.andExpect(status().isConflict())
 		.andExpect(jsonPath("$.detail").exists());
+	}
+	
+	@Test
+	void listRooms() throws Exception {
+		Instant now = Instant.parse("2027-01-12T09:00:00Z");
+		given(roomService.findAll())
+		.willReturn(List.of(new RoomResponse(1L, "Aurora", 8, now),
+        new RoomResponse(2L, "Borealis", 4, now)));
+		
+		mvc.perform(get("/api/rooms"))
+		.andExpect(status().isOk())
+		.andExpect(jsonPath("$.length()").value(2))
+		.andExpect(jsonPath("$[0].name").value("Aurora"))
+		.andExpect(jsonPath("$[1].name").value("Borealis"));	
 	}
 }
