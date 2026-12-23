@@ -74,4 +74,8 @@ public class Booking {
 		return createdAt;
 	}
 	
+	public void cancel() {
+		this.status = BookingStatus.CANCELLED;
+	}
+	
 }
