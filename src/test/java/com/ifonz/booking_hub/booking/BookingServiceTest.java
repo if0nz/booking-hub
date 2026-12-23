@@ -15,6 +15,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import com.ifonz.booking_hub.room.Room;
 import com.ifonz.booking_hub.room.RoomNotFoundException;
@@ -62,5 +63,14 @@ public class BookingServiceTest {
 	void rejectsAnUnkownRoom() {
 		given(rooms.findById(1L)).willReturn(Optional.empty());
 		assertThatThrownBy(() -> service.create(REQUEST)).isInstanceOf(RoomNotFoundException.class);
+	}
+	
+	@Test
+	void translatesADatabaseOverlapIntoAConflict() {
+		given(rooms.findById(1L)).willReturn(Optional.of(new Room("Orion", 8)));
+		given(bookings.existsOverlapping(1L, BookingStatus.CONFIRMED, START, END)).willReturn(false);
+		given(bookings.save(any(Booking.class))).willThrow(new DataIntegrityViolationException("overlap"));
+		
+		assertThatThrownBy(() -> service.create(REQUEST)).isInstanceOf(BookingConflictException.class);
 	}
 }

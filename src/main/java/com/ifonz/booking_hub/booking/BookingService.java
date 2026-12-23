@@ -3,6 +3,7 @@ package com.ifonz.booking_hub.booking;
 import java.time.Instant;
 import java.util.Optional;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import com.ifonz.booking_hub.room.Room;
@@ -31,9 +32,11 @@ public class BookingService {
 		if (bookings.existsOverlapping(roomId, BookingStatus.CONFIRMED, startAt, endAt)) {
 			throw new BookingConflictException(roomId);
 		}
-		return BookingResponse.from(
-					bookings.save(new Booking(room.get(), request.bookedBy(), startAt, endAt))
-		);
+		try {
+			return BookingResponse.from(bookings.save(new Booking(room.get(), request.bookedBy(), startAt, endAt)));
+		} catch (DataIntegrityViolationException dive) {
+			throw new BookingConflictException(roomId, dive);
+		}
 	}
 
 }
