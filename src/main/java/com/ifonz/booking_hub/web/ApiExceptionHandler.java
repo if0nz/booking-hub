@@ -15,7 +15,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import com.ifonz.booking_hub.booking.BookingConflictException;
 import com.ifonz.booking_hub.room.DuplicateRoomNameException;
+import com.ifonz.booking_hub.room.RoomNotFoundException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
@@ -37,6 +39,16 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     
     @ExceptionHandler(DuplicateRoomNameException.class)
     public ProblemDetail exceptionHandler(DuplicateRoomNameException ex) {
+    	return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+    
+    @ExceptionHandler(RoomNotFoundException.class)
+    public ProblemDetail exceptionHandler(RoomNotFoundException ex) {
+    	return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+    
+    @ExceptionHandler(BookingConflictException.class)
+    public ProblemDetail exceptionHandler(BookingConflictException ex) {
     	return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
     }
     
