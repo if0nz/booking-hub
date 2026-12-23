@@ -57,6 +57,14 @@ public class BookingOverlapQueryTest {
     	Room other = rooms.save(new Room("Lyra", 4));
     	assertThat(overlaps(other.getId(), LocalTime.of(10, 0), LocalTime.of(11, 0))).isFalse();
     }
+    
+    @Test
+    void ignoresCancelledBookings() {
+        existing.cancel();
+
+        assertThat(overlaps(room.getId(), LocalTime.of(10, 0), LocalTime.of(11, 0))).isFalse();
+    }
+    
     private boolean overlaps(Long roomId, LocalTime start, LocalTime end) {
         return bookings.existsOverlapping(roomId, BookingStatus.CONFIRMED, at(start), at(end));
     }
