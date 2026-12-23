@@ -3,8 +3,6 @@ package com.ifonz.booking_hub.booking;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.net.URI;
-import java.nio.file.Paths;
 import java.time.Instant;
 
 import org.junit.jupiter.api.Test;
@@ -26,12 +24,12 @@ public class BookingApiIntegrationTest {
 	@Autowired
 	MockMvc mvc;
 	
-	private final String BODY_BOOKING_BASE = """
+	private final String bodyBookingBase = """
 			{"roomId": %d, "bookedBy": "anna@example.com", "startAt": "%s", "endAt": "%s"}
 			""";
 	
 	@Test
-	void createsARoomThenRejectsTheSameName() throws Exception {
+	void rejectsOverlappingButAcceptsAdjacentBookings() throws Exception {
 		long roomId = getRoomId();
 		
 		send(roomId, "2027-01-12T10:00:00Z", "2027-01-12T11:00:00Z")
@@ -48,14 +46,16 @@ public class BookingApiIntegrationTest {
 		String bodyRoom = """
 				{"name":"Andromeda", "capacity": 6}
 				""";
-		var path = Paths.get(new URI(mvc.perform(post("/api/rooms").contentType(MediaType.APPLICATION_JSON).content(bodyRoom))
-		.andReturn().getResponse().getHeader("Location")).getPath());
-		return Long.parseLong(path.getName(path.getNameCount() - 1).toString());
+		
+		String location = mvc.perform(post("/api/rooms").contentType(MediaType.APPLICATION_JSON).content(bodyRoom))
+		.andExpect(status().isCreated())
+		.andReturn().getResponse().getHeader("Location");
+		return Long.parseLong(location.substring(location.lastIndexOf('/') + 1));
 	}
 	
 	private ResultActions send(long roomId, String startAt, String endAt) throws Exception {
 		return mvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON)
-				.content(BODY_BOOKING_BASE.
+				.content(bodyBookingBase.
 						formatted(roomId, Instant.parse(startAt), Instant.parse(endAt))));
 	}
 }
