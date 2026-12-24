@@ -1,6 +1,7 @@
 package com.ifonz.booking_hub.booking;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Instant;
@@ -43,7 +44,33 @@ public class BookingApiIntegrationTest {
 		send(roomId, "2027-01-12T11:00:00Z", "2027-01-12T12:00:00Z")
 		.andExpect(status().isCreated());
 	}
+	
+	@Test
+	void cancellingABookingFreesItsSlot() throws Exception {
+		long bookingId = createBookingId(getRoomId());
+		
+		mvc.perform(post("/api/bookings/{id}/cancel", bookingId))
+		.andExpect(status().isOk())
+		.andExpect(jsonPath("$.status").value("CANCELLED"));
+	}
 
+	@Test
+	void cannotCancelTheSameBookingTwice() throws Exception {
+		long bookingId = createBookingId(getRoomId());
+		
+		mvc.perform(post("/api/bookings/{id}/cancel", bookingId))
+		.andExpect(status().isOk());
+		
+		mvc.perform(post("/api/bookings/{id}/cancel", bookingId))
+		.andExpect(status().isConflict())
+		.andExpect(jsonPath("$.detail").value("Booking %d is already cancelled".formatted(bookingId)));
+	}
+	
+	void returnsNotFoundForAnUnknownBooking() throws Exception {
+		mvc.perform(post("/api/bookings/{id}/cancel", 999999))
+		.andExpect(status().isNotFound());
+	}
+	
 	private long getRoomId() throws Exception {
 		String bodyRoom = """
 				{"name":"Andromeda", "capacity": 6}
@@ -59,5 +86,12 @@ public class BookingApiIntegrationTest {
 		return mvc.perform(post("/api/bookings").contentType(MediaType.APPLICATION_JSON)
 				.content(bodyBookingBase.
 						formatted(roomId, Instant.parse(startAt), Instant.parse(endAt))));
+	}
+	
+	private long createBookingId(long roomId) throws Exception {
+		String location = send(roomId, "2027-01-12T10:00:00Z", "2027-01-12T11:00:00Z")
+		.andExpect(status().isCreated())
+		.andReturn().getResponse().getHeader("Location");
+		return Long.parseLong(location.substring(location.lastIndexOf('/') + 1));
 	}
 }
