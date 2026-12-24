@@ -14,10 +14,12 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.ifonz.booking_hub.CleanDatabase;
 import com.ifonz.booking_hub.TestcontainersConfiguration;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@CleanDatabase
 @Import(TestcontainersConfiguration.class)
 public class RoomApiIntegrationTest {
 
