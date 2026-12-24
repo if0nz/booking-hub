@@ -74,7 +74,11 @@ public class Booking {
 		return createdAt;
 	}
 	
+	/** Cancels this booking, freeing its time slot. */
 	public void cancel() {
+		if (this.status == BookingStatus.CANCELLED) {
+			throw new BookingAlreadyCancelledException(id);
+		}
 		this.status = BookingStatus.CANCELLED;
 	}
 	
