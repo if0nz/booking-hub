@@ -16,6 +16,7 @@ public class TestcontainersConfiguration {
         return new PostgreSQLContainer("postgres:18");
     }*/
 	
+	@SuppressWarnings("resource")
 	@Bean
 	@ServiceConnection
 	PostgreSQLContainer postgresContainer() {
