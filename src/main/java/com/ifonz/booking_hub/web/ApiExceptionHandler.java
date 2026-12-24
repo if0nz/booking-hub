@@ -15,7 +15,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import com.ifonz.booking_hub.booking.BookingAlreadyCancelledException;
 import com.ifonz.booking_hub.booking.BookingConflictException;
+import com.ifonz.booking_hub.booking.BookingNotFoundException;
 import com.ifonz.booking_hub.room.DuplicateRoomNameException;
 import com.ifonz.booking_hub.room.RoomNotFoundException;
 
@@ -49,6 +51,16 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     
     @ExceptionHandler(BookingConflictException.class)
     public ProblemDetail exceptionHandler(BookingConflictException ex) {
+    	return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+    
+    @ExceptionHandler(BookingNotFoundException.class)
+    public ProblemDetail exceptionHandler(BookingNotFoundException ex) {
+    	return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+    
+    @ExceptionHandler(BookingAlreadyCancelledException.class)
+    public ProblemDetail exceptionHandler(BookingAlreadyCancelledException ex) {
     	return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
     }
     
