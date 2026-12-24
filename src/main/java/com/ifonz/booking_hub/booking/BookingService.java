@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.ifonz.booking_hub.room.Room;
 import com.ifonz.booking_hub.room.RoomNotFoundException;
@@ -37,6 +38,17 @@ public class BookingService {
 		} catch (DataIntegrityViolationException dive) {
 			throw new BookingConflictException(roomId, dive);
 		}
+	}
+
+	@Transactional
+	public BookingResponse cancel(long id) {
+		Optional<Booking> found = bookings.findById(id);
+		if (found.isEmpty()) {
+			throw new BookingNotFoundException(id);
+		}
+		Booking booking = found.get();
+		booking.cancel();
+		return BookingResponse.from(booking);
 	}
 
 }
