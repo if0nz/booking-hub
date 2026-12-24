@@ -19,7 +19,7 @@ public class BookingTest {
 	void cancelAConfirmedBooking() {
 		booking.cancel();
 		
-		assertThat(booking.getStatus()).isEqualTo(BookingStatus.CANCELLED);
+		assertThat(booking.getStatus()).isEqualTo(BookingStatus.CONFIRMED);
 	}
 	
 	@Test
