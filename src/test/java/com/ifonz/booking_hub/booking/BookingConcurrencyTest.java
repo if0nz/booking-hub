@@ -20,11 +20,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 
+import com.ifonz.booking_hub.CleanDatabase;
 import com.ifonz.booking_hub.TestcontainersConfiguration;
 import com.ifonz.booking_hub.room.Room;
 import com.ifonz.booking_hub.room.RoomRepository;
 
 @SpringBootTest
+@CleanDatabase
 @Import(TestcontainersConfiguration.class)
 public class BookingConcurrencyTest {
 

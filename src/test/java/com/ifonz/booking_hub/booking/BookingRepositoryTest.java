@@ -11,6 +11,7 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 
+import com.ifonz.booking_hub.CleanDatabase;
 import com.ifonz.booking_hub.TestcontainersConfiguration;
 import com.ifonz.booking_hub.room.Room;
 import com.ifonz.booking_hub.room.RoomRepository;
@@ -19,6 +20,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 
 @DataJpaTest
+@CleanDatabase
 @Import(TestcontainersConfiguration.class)
 public class BookingRepositoryTest {
 

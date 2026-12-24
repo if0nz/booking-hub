@@ -15,11 +15,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.context.annotation.Import;
 
+import com.ifonz.booking_hub.CleanDatabase;
 import com.ifonz.booking_hub.TestcontainersConfiguration;
 import com.ifonz.booking_hub.room.Room;
 import com.ifonz.booking_hub.room.RoomRepository;
 
 @DataJpaTest
+@CleanDatabase
 @Import(TestcontainersConfiguration.class)
 public class BookingOverlapQueryTest {
 
