@@ -16,7 +16,7 @@ public class BookingTest {
 			Instant.parse("2027-01-12T10:00:00Z"), Instant.parse("2027-01-12T11:00:00Z"));
 	
 	@Test
-	void cancelAConfirmedBooking() {
+	void cancelsAConfirmedBooking() {
 		booking.cancel();
 		
 		assertThat(booking.getStatus()).isEqualTo(BookingStatus.CANCELLED);
