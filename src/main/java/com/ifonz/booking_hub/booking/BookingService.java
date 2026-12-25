@@ -3,6 +3,8 @@ package com.ifonz.booking_hub.booking;
 import java.time.Instant;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +18,8 @@ public class BookingService {
 
 	private final BookingRepository bookings;
 	private final RoomRepository rooms;
+	
+	private static final Logger log = LoggerFactory.getLogger(BookingService.class);
 	
 	public BookingService(BookingRepository bookings, RoomRepository rooms) {
 		this.bookings = bookings;
@@ -34,7 +38,9 @@ public class BookingService {
 			throw new BookingConflictException(roomId);
 		}
 		try {
-			return BookingResponse.from(bookings.save(new Booking(room.get(), request.bookedBy(), startAt, endAt)));
+			Booking saved = bookings.save(new Booking(room.get(), request.bookedBy(), startAt, endAt));
+			log.info("Booking {} created for room {}", saved.getId(), roomId);
+			return BookingResponse.from(saved);
 		} catch (DataIntegrityViolationException dive) {
 			throw new BookingConflictException(roomId, dive);
 		}
@@ -48,6 +54,7 @@ public class BookingService {
 		}
 		Booking booking = found.get();
 		booking.cancel();
+		log.info("Booking {} cancelled", id);
 		return BookingResponse.from(booking);
 	}
 
