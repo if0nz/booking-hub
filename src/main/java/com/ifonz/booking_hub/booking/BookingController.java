@@ -28,6 +28,17 @@ public class BookingController {
 	}
 	
 	@PostMapping
+	@Operation(summary = "Book a room for a time slot")
+	@ApiResponse(responseCode = "201", description = "Booking created", useReturnTypeSchema = true)
+	@ApiResponse(responseCode = "400", description = "Invalid request",
+			content = @Content(mediaType = "application/problem+json",
+					schema = @Schema(implementation = ProblemDetail.class)))
+	@ApiResponse(responseCode = "404", description = "Room not found",
+			content = @Content(mediaType = "application/problem+json",
+					schema = @Schema(implementation = ProblemDetail.class)))
+	@ApiResponse(responseCode = "409", description = "Time slot already booked",
+			content = @Content(mediaType = "application/problem+json",
+					schema = @Schema(implementation = ProblemDetail.class)))
 	public ResponseEntity<BookingResponse> createBooking(@Valid @RequestBody CreateBookingRequest request) {
 		BookingResponse created = service.create(request);
 		URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(created.id()).toUri();

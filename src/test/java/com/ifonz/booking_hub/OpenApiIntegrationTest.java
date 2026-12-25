@@ -29,4 +29,19 @@ public class OpenApiIntegrationTest {
 		.andExpect(jsonPath(CANCEL + ".responses['404']").exists())
 		.andExpect(jsonPath(CANCEL + ".responses['409']").exists());
 	}
+	
+	@Test
+	void documentsTheCreationContract() throws Exception {
+		String responses = "$.paths['/api/bookings'].post.responses";
+		
+		mvc.perform(get("/v3/api-docs"))
+		.andExpect(status().isOk())
+		.andExpect(jsonPath(responses + "['201']").exists())
+		.andExpect(jsonPath(responses + "['400']").exists())
+		.andExpect(jsonPath(responses + "['404']").exists())
+		.andExpect(jsonPath(responses + "['409']").exists())
+		.andExpect(jsonPath(responses + "['200']").doesNotExist())
+		.andExpect(jsonPath("$.components.schemas.CreateBookingRequest.properties.endAfterStart").doesNotExist());
+		
+	}
 }
